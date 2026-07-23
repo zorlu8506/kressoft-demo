@@ -1,0 +1,10 @@
+# Asla commit edilmemesi gerekenler (PII / sır / üretilmiş dosyalar)
+__pycache__/
+*.pyc
+*.db
+*.db.new
+lisans.py
+lisans.dat
+yedekler/
+*.log
+.env

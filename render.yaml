@@ -1,0 +1,20 @@
+# Render Blueprint — SZ-KresSoft genel web demosu (sahte veri, kayıtsız erişim).
+# Render bu dosyayı otomatik okur (Blueprint) veya alanları Dashboard'dan elle
+# girebilirsiniz. PORT'u Render enjekte eder; run_prod.py onu okuyup 0.0.0.0'a bağlanır.
+services:
+  - type: web
+    name: kressoft-demo
+    runtime: python
+    plan: free
+    region: frankfurt            # Türkiye'ye en yakın ücretsiz bölge
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run_prod.py
+    envVars:
+      - key: KRESSOFT_DEMO_MODE   # demo modunu açar: otomatik giriş + tehlikeli endpoint'ler kapalı
+        value: "1"
+      - key: KRESSOFT_DB_PATH     # gerçek DB'den ayrı, geçici demo DB (her açılış+3 saatte sıfırlanır)
+        value: /tmp/kressoft_demo.db
+      - key: KRESSOFT_SECRET_KEY  # Render rastgele üretir
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.12.8"
