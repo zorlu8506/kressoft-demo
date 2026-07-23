@@ -105,6 +105,29 @@ def demo_baslat(saat=3):
     print(f"[DEMO] {saat} saatlik otomatik sifirlama aktif.", flush=True)
 
 
+def keep_warm_baslat(dakika=10):
+    """Render free plan 15 dk boslukta uyur (~40sn soguk baslangic). Uygulama
+    kendi public URL'sine periyodik GET atarak (Render LB uzerinden INBOUND
+    sayilir) servisi sicak tutar. Harici servis/hesap gerekmez. Yalniz
+    RENDER_EXTERNAL_URL (Render otomatik verir) veya KRESSOFT_KEEPWARM_URL
+    tanimliysa calisir; yerelde sessizce atlanir."""
+    url = os.environ.get("KRESSOFT_KEEPWARM_URL") or os.environ.get("RENDER_EXTERNAL_URL")
+    if not url:
+        return
+    ping = url.rstrip("/") + "/saglik"
+    import threading
+    import urllib.request
+    def _calis():
+        while True:
+            time.sleep(dakika * 60)
+            try:
+                urllib.request.urlopen(ping, timeout=15).read()
+            except Exception as e:
+                print("[KEEPWARM] ping hatasi:", e, flush=True)
+    threading.Thread(target=_calis, daemon=True, name="keep-warm").start()
+    print(f"[KEEPWARM] {dakika} dk'da bir {ping} pinglenerek sicak tutulacak.", flush=True)
+
+
 # ── GUVENLiK: Sifre Hashleme ve Oturum Yonetimi ──────────────────────────────
 _HASH_ITER = 100000
 _HASH_SALT = b"SZKresSoft2026Salt"
@@ -2375,6 +2398,11 @@ def favicon():
 @app.route('/')
 def main_index():
     return render_template('index.html', demo_mode=DEMO_MODE)
+
+@app.route('/saglik')
+def saglik():
+    """Keep-warm/health probe - hafif, kimlik dogrulama gerektirmez."""
+    return jsonify({"ok": True})
 
 # Uygulama baslarken her zaman init_db cagir (migration guvenligi)
 init_db()

@@ -18,6 +18,13 @@ if __name__ == "__main__":
         except Exception as e:
             print("[DEMO] Başlatma hatası:", e)
 
+    # Render free plan uyku/soğuk-başlangıç önleme (kendi URL'sine periyodik ping).
+    # RENDER_EXTERNAL_URL yoksa (yerel) sessizce atlanır.
+    try:
+        kres.keep_warm_baslat()
+    except Exception as e:
+        print("[KEEPWARM] Başlatma hatası:", e)
+
     # Render/PaaS PORT enjekte eder → 0.0.0.0'a bağlan. Yereldeyse (PORT yok)
     # eski davranış korunur: 127.0.0.1:5000.
     port = int(os.environ.get("PORT", 5000))
